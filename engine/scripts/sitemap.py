@@ -34,7 +34,8 @@ CACHE_DIR = os.environ.get("SEO_CACHE_DIR", "/root/.hermes/seo-clients/cache")
 def load_client(slug, allow_blocked=False):
     reg = json.load(open(CLIENTS_PATH))
     if slug not in reg:
-        sys.exit(f"unknown client '{slug}'. known: {', '.join(sorted(reg))}")
+        known = ", ".join(sorted(k for k in reg if not k.startswith("_")))
+        sys.exit(f"unknown client '{slug}'. known: {known}")
     c = reg[slug]
     if c.get("status", "").startswith("BLOCKED") and not allow_blocked:
         print(f"!! {slug} IS BLOCKED: {c['status']}", file=sys.stderr)

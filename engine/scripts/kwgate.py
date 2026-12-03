@@ -31,7 +31,8 @@ def load_client(slug):
         sys.exit(f"no client registry at {CLIENTS_PATH} — see skill README")
     reg = json.load(open(CLIENTS_PATH))
     if slug not in reg:
-        sys.exit(f"unknown client '{slug}'. known: {', '.join(sorted(reg))}")
+        known = ", ".join(sorted(k for k in reg if not k.startswith("_")))
+        sys.exit(f"unknown client '{slug}'. known: {known}")
     c = reg[slug]
     if c.get("status", "").startswith("BLOCKED"):
         print(f"!! {slug} IS BLOCKED: {c['status']}", file=sys.stderr)
