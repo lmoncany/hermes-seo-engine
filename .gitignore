@@ -1,0 +1,35 @@
+# Never commit a real client registry — only clients.example.json
+clients.json
+**/clients.json
+!engine/clients.example.json
+
+# Cached site maps contain client URL structures
+cache/
+*.cache.json
+baselines/
+
+# Credentials, in every shape
+.env
+.env.*
+*.key
+*.pem
+.wpauth
+.treg
+auth.json
+secrets/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/

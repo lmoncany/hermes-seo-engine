@@ -1,0 +1,70 @@
+{
+ "_comment": [
+  "EXAMPLE registry. Copy to clients.json and edit. Never commit the real one.",
+  "NO SECRETS GO IN THIS FILE. WordPress clients point at an existing MCP/config",
+  "block via auth_from_config; the script reads the header at runtime and never",
+  "prints it. A repo-based client needs no credential at all.",
+  "Required: name, domain, platform, gsc_property, serpstat_db, language,",
+  "segment, default_status, notes."
+ ],
+
+ "acme-wp": {
+  "name": "Acme Security (WordPress example)",
+  "domain": "https://example-wordpress-client.com",
+  "platform": "wordpress",
+  "wp_api": "https://example-wordpress-client.com/wp-json",
+  "auth_from_config": {
+   "path": "/root/.hermes/profiles/<profile>/config.yaml",
+   "mcp_key": "acme_wordpress"
+  },
+  "seo_plugin": "rank-math",
+  "builder": "elementor",
+  "gsc_property": "https://example-wordpress-client.com/",
+  "serpstat_db": "g_fr",
+  "language": "fr",
+  "market": "France",
+  "segment": "B2B",
+  "audience": "SMEs, retail, industrial sites",
+  "offer": ["service one", "service two"],
+  "cta": "https://example-wordpress-client.com/contact/",
+  "default_status": "draft",
+  "notes": "Rank Math meta must be written via /rankmath/v1/updateMeta, NOT inside the /wp/v2/posts payload — the site rejects custom-meta permissions there. Save content first, meta second."
+ },
+
+ "acme-static": {
+  "name": "Acme Travel (Astro example)",
+  "domain": "https://example-static-client.com",
+  "platform": "astro",
+  "repo": "/path/to/local/clone",
+  "sitemap": "https://example-static-client.com/sitemap-index.xml",
+  "content_dir": "src/content",
+  "locales": ["en", "de"],
+  "seo_plugin": "custom BaseLayout.astro",
+  "gsc_property": "sc-domain:example-static-client.com",
+  "serpstat_db": "g_uk",
+  "language": "en",
+  "market": "global, English",
+  "segment": "B2C",
+  "audience": "travellers planning a trip",
+  "offer": ["guides", "recommendations"],
+  "default_status": "commit-to-branch",
+  "notes": "BaseLayout owns title/meta/canonical/hreflang/OG — do not add an SEO component library on top. Every EN page needs its DE twin and reciprocal hreflang. Build must pass before commit."
+ },
+
+ "acme-blocked": {
+  "name": "Acme Blocked (shows the fail-closed pattern)",
+  "domain": "https://example-broken-client.com",
+  "platform": "spa",
+  "gsc_property": null,
+  "gsc_access": "none — property not in Search Console",
+  "serpstat_db": "g_us",
+  "language": "en",
+  "market": "global",
+  "segment": "B2B",
+  "audience": "unknown — confirm with client",
+  "offer": ["unknown — confirm with client"],
+  "default_status": "blocked",
+  "status": "BLOCKED — no indexable surface, no GSC property",
+  "notes": "SPA catch-all: every path returns HTTP 200 with the same index.html, so /sitemap.xml and /does-not-exist-xyz/ both serve the homepage. There are no distinct URLs to rank. Prerequisites before any SEO work: (1) verify a Search Console property, (2) ship real per-route pages with prerendering/SSR plus a genuine sitemap.xml, (3) return a real 404 for unknown paths. Until then this is a web-engineering task, not an SEO task. Any entry whose status starts with BLOCKED makes kwgate.py and sitemap.py exit 2 unless --force is passed."
+ }
+}

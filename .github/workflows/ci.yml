@@ -1,0 +1,89 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  honesty-gate:
+    name: honesty gate (undated stats, leaked secrets)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run honesty gate
+        run: python3 engine/scripts/honesty_gate.py .
+
+  scripts-compile:
+    name: scripts compile and expose --help
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Byte-compile every script
+        run: python3 -m compileall -q engine/scripts
+      - name: Each script must offer --help without network or credentials
+        run: |
+          for f in kwgate compete sitemap; do
+            echo "--- $f"
+            python3 "engine/scripts/$f.py" --help > /dev/null
+          done
+
+  registry-schema:
+    name: example registry is valid and secret-free
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate required fields and reject credentials
+        run: |
+          python3 - <<'PY'
+          import json, sys
+
+          reg = json.load(open("engine/clients.example.json"))
+          required = {
+              "name", "domain", "platform", "language",
+              "segment", "default_status", "notes",
+          }
+          banned = {"password", "app_password", "api_key", "token", "secret", "key"}
+          errors = []
+
+          for slug, c in reg.items():
+              if slug.startswith("_"):
+                  continue
+              missing = required - set(c)
+              if missing:
+                  errors.append(f"{slug}: missing {sorted(missing)}")
+              if "gsc_property" not in c:
+                  errors.append(f"{slug}: missing gsc_property (may be null)")
+              for k in c:
+                  if k.lower() in banned:
+                      errors.append(f"{slug}: credential-like field {k!r}")
+
+          if errors:
+              print("\n".join(errors))
+              sys.exit(1)
+          print(f"ok: {len(reg) - 1} example client(s) valid")
+          PY
+
+  no-real-registry:
+    name: real client registry must never be committed
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fail if a non-example clients.json is present
+        run: |
+          if find . -name 'clients.json' -not -path './.git/*' | grep -q .; then
+            echo "FAIL: a clients.json is committed. Only clients.example.json belongs here."
+            find . -name 'clients.json' -not -path './.git/*'
+            exit 1
+          fi
+          echo "ok: no real registry committed"
