@@ -6,7 +6,7 @@ A real session on a French security installer (WordPress + Rank Math),
 ## 1. QUALIFY
 
 ```
-$ python3 engine/scripts/sitemap.py --client acme --resolve
+$ python3 skills/seo-client-engine/scripts/sitemap.py --client acme --resolve
 == mapping acme (https://example.com) platform=wordpress
    auth: loaded from config
    resolving 127 urls...
@@ -29,7 +29,7 @@ like these from the index.
 The client's team had been planning content around `casseurs` for months.
 
 ```
-$ python3 engine/scripts/kwgate.py --client acme --keywords "casseurs,..."
+$ python3 skills/seo-client-engine/scripts/kwgate.py --client acme --keywords "casseurs,..."
   SEO TARGET   'casseurs' vol=720 diff=28 cpc=0.00
                ! NEWS/ENTITY SERP — likely wrong intent, check manually
 ```
@@ -72,7 +72,7 @@ Textbook striking distance. The recommendation, before checking the SERP,
 was "push a page at it". Then:
 
 ```
-$ python3 engine/scripts/compete.py --client acme \
+$ python3 skills/seo-client-engine/scripts/compete.py --client acme \
     --diagnose "installateur alarme bordeaux"
 
    1 [directory] 118712.fr
@@ -102,7 +102,7 @@ Cost of avoiding that mistake: **$0.0004**.
 ## 4. LEVERAGE — where content *can* win
 
 ```
-$ python3 engine/scripts/compete.py --client acme \
+$ python3 skills/seo-client-engine/scripts/compete.py --client acme \
     --diagnose "prevention cambriolage entreprise"
 
   directories/marketplaces in top 9: 1

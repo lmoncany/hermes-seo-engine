@@ -51,7 +51,7 @@ time, and moved nothing.
 ## Running it
 
 ```bash
-python3 engine/scripts/compete.py --client <slug> --diagnose "<keyword>"
+python3 skills/seo-client-engine/scripts/compete.py --client <slug> --diagnose "<keyword>"
 ```
 
 Costs about $0.0004 per SERP. There is no excuse for skipping it.

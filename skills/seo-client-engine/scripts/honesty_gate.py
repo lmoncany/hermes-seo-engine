@@ -15,7 +15,7 @@ Numbers that are thresholds, allocations, derived ratios or self-measured
 sizes are not claims about the world and are skipped — see NOT_A_CLAIM.
 Append "<!-- no-cite -->" to any line to exempt it explicitly.
 
-Usage:  python3 engine/scripts/honesty_gate.py [path ...]
+Usage:  python3 skills/seo-client-engine/scripts/honesty_gate.py [path ...]
 """
 import os
 import re

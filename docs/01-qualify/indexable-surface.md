@@ -41,7 +41,7 @@ curl -s https://<domain>/sitemap.xml | head -c 100
 Must start with `<?xml` or contain `<urlset` / `<sitemapindex>`. If it
 returns `<!DOCTYPE html`, there is no sitemap — the catch-all is answering.
 
-`engine/scripts/sitemap.py` fails closed on this automatically rather than
+`skills/seo-client-engine/scripts/sitemap.py` fails closed on this automatically rather than
 building a map full of duplicate homepages.
 
 ### 3. Real 404s
@@ -70,7 +70,7 @@ Crawl the sitemap and check status codes. Published pages returning 5xx
 are invisible to users and get dropped from the index.
 
 ```bash
-python3 engine/scripts/sitemap.py --client <slug> --resolve
+python3 skills/seo-client-engine/scripts/sitemap.py --client <slug> --resolve
 ```
 
 This records every URL's final resolved location and status in the cache,

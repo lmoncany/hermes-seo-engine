@@ -23,7 +23,7 @@ Report in this order:
 ## Capture the baseline before publishing
 
 ```bash
-python3 engine/scripts/kwgate.py --client <slug> --striking > \
+python3 skills/seo-client-engine/scripts/kwgate.py --client <slug> --striking > \
   baselines/<slug>-$(date +%F).txt
 ```
 

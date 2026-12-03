@@ -29,7 +29,7 @@ already holds the header. A repo client needs no credential at all.
 ## 3. Build the map and the baseline
 
 ```bash
-S=~/.agents/skills/seo-client-engine/scripts
+S=~/.agents/skills/seo-client-skills/seo-client-engine/scripts
 python3 $S/sitemap.py --client <slug> --resolve   # link map + broken pages
 python3 $S/kwgate.py  --client <slug> --striking  # free; the real opportunity list
 ```

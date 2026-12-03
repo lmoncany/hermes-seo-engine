@@ -1,0 +1,77 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "seo-engine",
+  "version": "0.2.0",
+  "description": "SEO automation with five gated stages that refuse the work when a site cannot rank, a SERP is directory-dominated, or the real lever is links instead of content. Keyword data, SERP shape and backlink authority via treg, with no per-provider API keys.",
+  "author": {
+    "name": "Loïc Moncany",
+    "url": "https://lomonventures.com"
+  },
+  "homepage": "https://github.com/lmoncany/hermes-seo-engine",
+  "repository": "https://github.com/lmoncany/hermes-seo-engine",
+  "license": "MIT",
+  "keywords": [
+    "seo",
+    "seo-automation",
+    "keyword-research",
+    "serp-analysis",
+    "search-console",
+    "backlinks",
+    "content-strategy",
+    "treg",
+    "multi-client"
+  ],
+  "extensions": {
+    "com.nousresearch.hermes": {
+      "displayName": "SEO Engine",
+      "shortDescription": "SEO work that stops when it should",
+      "category": "Marketing",
+      "setup": {
+        "notes": "Keyword volume, SERP shape and backlink data route through treg (https://treg.to). Install the treg CLI and run `treg login`, then copy skills/seo-client-engine/clients.example.json to ~/.hermes/seo-clients/clients.json and add your client. Search Console striking-distance data is free once you connect a Google account with siteOwner access to the property.",
+        "requires": {
+          "commands": [
+            "python3",
+            "curl"
+          ],
+          "optional_commands": [
+            "treg"
+          ]
+        }
+      },
+      "idle_tasks": []
+    },
+    "com.openai": {
+      "requires_local_executor": true,
+      "interface": {
+        "displayName": "SEO Engine",
+        "shortDescription": "SEO work that stops when it should",
+        "longDescription": "Five gated stages — Qualify, Find, Leverage, Optimize, Win — where each stage can refuse the work.\n\nMost SEO automation is a content treadmill that never asks whether the site can rank, whether a page can win the SERP, or whether the authority gap means links matter more than copy. This plugin asks all three before a word is written, and exits non-zero when the answer is no.\n\nIt detects SPA catch-alls that return the same page for every URL, classifies a results page as directory-dominated versus contestable, separates an authority gap from a content gap using referring-domain ratios, and finds published pages returning 5xx along with internal links that silently redirect. Data access routes through treg so you do not provision a key per provider.",
+        "category": "Marketing",
+        "developerName": "Lomon Ventures",
+        "defaultPrompt": [
+          "Check whether my site can rank at all before we plan any content.",
+          "Is this keyword winnable with a page, or is the SERP all directories?",
+          "Build me a monthly editorial calendar from Search Console striking distance."
+        ],
+        "websiteURL": "https://github.com/lmoncany/hermes-seo-engine",
+        "supportURL": "https://github.com/lmoncany/hermes-seo-engine/issues",
+        "logo": "./assets/icon.png",
+        "composerIcon": "./assets/icon.png",
+        "logoDark": "./assets/icon.png",
+        "composerIconDark": "./assets/icon.png",
+        "brandColor": "#0B7A5A",
+        "brandColorDark": "#2FD39B"
+      },
+      "review": {
+        "commerce": false,
+        "prompts": [
+          "Qualify my site: does it have distinct URLs, a real sitemap, and verified Search Console access?",
+          "Gate these five keywords and tell me which are actually SEO targets.",
+          "Diagnose the SERP for my main keyword and say whether content can win it.",
+          "Compare my backlink profile against the sites ranking for my target keyword.",
+          "Map my site and list every internal link that redirects or returns an error."
+        ]
+      }
+    }
+  }
+}

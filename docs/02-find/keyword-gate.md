@@ -21,9 +21,9 @@ was not an SEO play, and saying so changed how the client measured it.
 ## Running it
 
 ```bash
-python3 engine/scripts/kwgate.py --client <slug> --striking            # free
-python3 engine/scripts/kwgate.py --client <slug> --keywords "a,b,c"    # ~$0.0005/kw
-python3 engine/scripts/kwgate.py --client <slug> --ideas "seed"         # ~$0.0135/seed
+python3 skills/seo-client-engine/scripts/kwgate.py --client <slug> --striking            # free
+python3 skills/seo-client-engine/scripts/kwgate.py --client <slug> --keywords "a,b,c"    # ~$0.0005/kw
+python3 skills/seo-client-engine/scripts/kwgate.py --client <slug> --ideas "seed"         # ~$0.0135/seed
 ```
 
 ## Reading the verdict

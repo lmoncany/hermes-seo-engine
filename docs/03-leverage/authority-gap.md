@@ -10,8 +10,8 @@ promises, and conflating them is how SEO retainers lose clients.
 ## The measurement
 
 ```bash
-python3 engine/scripts/compete.py --client <slug> --diagnose "<keyword>"
-python3 engine/scripts/compete.py --client <slug> --authority "a.com,b.com"
+python3 skills/seo-client-engine/scripts/compete.py --client <slug> --diagnose "<keyword>"
+python3 skills/seo-client-engine/scripts/compete.py --client <slug> --authority "a.com,b.com"
 ```
 
 `--diagnose` pulls the SERP, strips out directories, and automatically

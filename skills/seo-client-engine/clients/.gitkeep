@@ -2,5 +2,5 @@ Per-client reference files live here, one per client, created from
 templates/client-reference.md
 
 These describe a specific client's platform, traps and baselines. If your
-client work is confidential, keep this directory out of any public fork:
-add engine/clients/*.md to .gitignore.
+client work is confidential, add skills/seo-client-engine/clients/*.md to
+.gitignore in your fork.

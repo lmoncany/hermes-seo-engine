@@ -16,7 +16,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Run honesty gate
-        run: python3 engine/scripts/honesty_gate.py .
+        run: python3 skills/seo-client-engine/scripts/honesty_gate.py .
 
   scripts-compile:
     name: scripts compile and expose --help
@@ -27,12 +27,12 @@ jobs:
         with:
           python-version: "3.12"
       - name: Byte-compile every script
-        run: python3 -m compileall -q engine/scripts
+        run: python3 -m compileall -q skills/seo-client-engine/scripts
       - name: Each script must offer --help without network or credentials
         run: |
           for f in kwgate compete sitemap; do
             echo "--- $f"
-            python3 "engine/scripts/$f.py" --help > /dev/null
+            python3 "skills/seo-client-engine/scripts/$f.py" --help > /dev/null
           done
 
   registry-schema:
@@ -48,7 +48,7 @@ jobs:
           python3 - <<'PY'
           import json, sys
 
-          reg = json.load(open("engine/clients.example.json"))
+          reg = json.load(open("skills/seo-client-engine/clients.example.json"))
           required = {
               "name", "domain", "platform", "language",
               "segment", "default_status", "notes",
@@ -87,3 +87,67 @@ jobs:
             exit 1
           fi
           echo "ok: no real registry committed"
+
+  plugin-manifest:
+    name: plugin.json is valid and points at real files
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate manifest
+        run: |
+          python3 - <<'PY'
+          import json, os, sys
+
+          m = json.load(open("plugin.json"))
+          errors = []
+
+          for field in ("name", "version", "description", "license"):
+              if not m.get(field):
+                  errors.append(f"plugin.json: missing {field}")
+
+          # skills/ is discovered by convention, not declared in the manifest
+          found = [d for d in os.listdir("skills")
+                   if os.path.isfile(os.path.join("skills", d, "SKILL.md"))]
+          if not found:
+              errors.append("no skills/<name>/SKILL.md found")
+
+          # every asset the manifest references must exist
+          def walk(node):
+              if isinstance(node, dict):
+                  for v in node.values():
+                      yield from walk(v)
+              elif isinstance(node, list):
+                  for v in node:
+                      yield from walk(v)
+              elif isinstance(node, str):
+                  yield node
+
+          for v in walk(m.get("extensions", {})):
+              if v.startswith("./") and not os.path.exists(v):
+                  errors.append(f"manifest references missing asset {v}")
+
+          if errors:
+              print("\n".join(errors))
+              sys.exit(1)
+          print(f"ok: plugin {m['name']} v{m['version']}, "
+                f"skills: {', '.join(found)}")
+          PY
+
+  referral-placeholder:
+    name: referral code is a placeholder, not a third party's
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: No foreign referral code may be committed
+        run: |
+          # 'jane' is treg's own documentation example. Shipping it would
+          # credit their docs instead of this repo's maintainer.
+          if grep -rnE '(\?ref=|--ref +)jane\b' --include='*.md' --include='*.py' \
+               --include='*.json' . ; then
+            echo "FAIL: treg's example code 'jane' is committed."
+            exit 1
+          fi
+          echo "ok: no foreign referral code"

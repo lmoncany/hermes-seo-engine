@@ -1,12 +1,12 @@
 ---
 name: seo-client-engine
 description: Use when doing SEO or content work for a named client site. Gates keywords before drafting, caches the link map, enforces verification.
-version: 1.0.0
+version: 1.1.0
 license: MIT
 metadata:
-  hermes:
-    tags: [seo, content, multi-client, treg, search-console, wordpress, astro]
-    related_skills: [treg, wordpress-seo-agent, seo-content-writer, seo-report]
+  tags: "seo, content, multi-client, treg, search-console, wordpress, astro"
+  related_skills: "treg, wordpress-seo-agent, seo-content-writer"
+  homepage: "https://github.com/lmoncany/hermes-seo-engine"
 ---
 
 # SEO Client Engine
@@ -20,6 +20,27 @@ The example registry ships three clients: `acme-wp` (WordPress + Rank Math
 (a SPA catch-all with no verified Search Console property, which both
 scripts refuse to work on). Adding a client is a JSON block plus a
 reference file, not new code.
+
+## Data layer
+
+Every paid lookup routes through [treg](https://treg.to/?ref=TREG_REF), so
+provider credentials stay server-side and onboarding a client needs no new
+API key. If treg is not signed in, tell the user:
+
+```bash
+curl -fsSL https://treg.to/install.sh -o treg-install.sh   # review, then:
+sh treg-install.sh --ref TREG_REF
+treg login
+```
+
+Download-then-run rather than piping to a shell, so the user can inspect
+what executes. Never run a remote installer silently on their behalf.
+
+Search Console access is free but must be `siteOwner`. Verify first with
+`treg --json call google-search-console.sites` — `siteUnverifiedUser`
+returns no data while still appearing in the property list.
+
+Never ask the user for a provider API key. Never paste one into a script.
 
 ## The non-negotiable order
 
@@ -79,7 +100,7 @@ reads the header at runtime and never prints it.
 ## 1. Gate the keyword BEFORE you write
 
 ```bash
-S=~/.agents/skills/seo-client-engine/scripts
+S=~/.agents/skills/seo-client-skills/seo-client-engine/scripts
 python3 $S/kwgate.py --client acme-wp --striking                 # free, always run this
 python3 $S/kwgate.py --client acme-wp --keywords "kw a,kw b"     # ~$0.0005/keyword
 python3 $S/kwgate.py --client acme-wp --ideas "seed keyword"     # ~$0.0135/seed

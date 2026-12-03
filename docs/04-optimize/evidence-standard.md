@@ -76,7 +76,7 @@ A link that 301s or 404s is a broken claim about your own site. Resolve
 every internal link against the cached link map before publishing:
 
 ```bash
-python3 engine/scripts/sitemap.py --client <slug> --find <term>
+python3 skills/seo-client-engine/scripts/sitemap.py --client <slug> --find <term>
 ```
 
 On the first article written with this engine, **four of six**

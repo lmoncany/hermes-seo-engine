@@ -1,3 +1,7 @@
+<div align="center">
+
+<img src="assets/cover.png" alt="Five gated stages, four of which can refuse the work" width="100%">
+
 # hermes-seo-engine
 
 **SEO automation that knows when to stop.**
@@ -9,7 +13,10 @@ several clients at once, with every data call routed through
 
 [![License: MIT](https://img.shields.io/badge/code-MIT-yellow.svg)](LICENSE.md)
 [![Docs: CC BY 4.0](https://img.shields.io/badge/docs-CC%20BY%204.0-lightgrey.svg)](LICENSE.md)
-[![Hermes Agent](https://img.shields.io/badge/runtime-Hermes%20Agent-blue)](https://hermes-agent.nousresearch.com)
+[![Hermes plugin](https://img.shields.io/badge/Hermes-plugin-2FD39B)](https://hermes-agent.nousresearch.com)
+[![CI](https://github.com/lmoncany/hermes-seo-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/lmoncany/hermes-seo-engine/actions/workflows/ci.yml)
+
+</div>
 
 ---
 
@@ -57,34 +64,79 @@ Total data spend for all of the above: **under $0.04**.
 
 ## Install
 
-Requires Python 3.9+, `curl`, and the [treg CLI](https://treg.to) signed in
-to a team.
+### As a Hermes plugin (recommended)
+
+```bash
+hermes plugins install lmoncany/hermes-seo-engine
+hermes plugins enable seo-engine
+```
+
+That installs the `seo-client-engine` skill and its scripts, and the agent
+loads them whenever you ask for SEO or content work on a registered client.
+
+### Standalone (any shell, no agent)
 
 ```bash
 git clone https://github.com/lmoncany/hermes-seo-engine.git
 cd hermes-seo-engine
-
-curl -fsSL https://treg.to/install.sh | sh    # if not already installed
-treg login
-
-mkdir -p ~/.hermes/seo-clients/cache
-cp engine/clients.example.json ~/.hermes/seo-clients/clients.json
-$EDITOR ~/.hermes/seo-clients/clients.json    # add your client
 ```
 
-As a [Hermes Agent](https://hermes-agent.nousresearch.com) skill:
+The scripts are plain Python 3.9+ with `curl`. They have no agent
+dependency and run fine from cron.
+
+### Connect the data layer
+
+Keyword volume, SERP results and backlink profiles route through
+[treg](https://treg.to/?ref=TREG_REF), which keeps provider credentials
+server-side. One sign-in covers every provider, so onboarding a new client
+needs no new API key.
 
 ```bash
-ln -s "$PWD/engine" ~/.hermes/skills/seo-client-engine
+# inspect the installer before running it (recommended)
+curl -fsSL https://treg.to/install.sh -o treg-install.sh
+less treg-install.sh
+sh treg-install.sh --ref TREG_REF
+
+treg login
 ```
 
-The scripts have **no agent dependency** — they run standalone from any
-shell or cron job.
+treg also documents a one-line piped installer; the download-then-inspect
+form above does the same thing and lets you read it first.
+
+Already have treg? `treg login --ref TREG_REF` credits a **new** team to
+the referral; an existing team is unaffected.
+
+> **Maintainers:** `TREG_REF` is a placeholder. Set your own partner code
+> once and it propagates everywhere:
+> ```bash
+> python3 skills/seo-client-engine/scripts/set_ref.py <your-code>
+> ```
+
+Search Console data is free but needs a Google account with `siteOwner`
+access to the property. Check before you plan anything:
+
+```bash
+treg --json call google-search-console.sites
+```
+
+`siteUnverifiedUser` returns no data at all — the property is listed, which
+is easy to mistake for access.
+
+### Register a client
+
+```bash
+mkdir -p ~/.hermes/seo-clients/cache
+cp skills/seo-client-engine/clients.example.json ~/.hermes/seo-clients/clients.json
+$EDITOR ~/.hermes/seo-clients/clients.json
+```
+
+No secrets go in that file. WordPress clients point at an existing config
+block; the script reads the auth header at runtime and never prints it.
 
 ## Use
 
 ```bash
-S=engine/scripts
+S=skills/seo-client-engine/scripts
 
 # QUALIFY — can this site rank? (free; fails closed on SPA catch-alls)
 python3 $S/sitemap.py --client acme --resolve

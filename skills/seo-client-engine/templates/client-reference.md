@@ -1,6 +1,6 @@
 # <Client name> — client reference
 
-Copy this to `engine/clients/<slug>.md` when you onboard a client. Keep it
+Copy this to `skills/seo-client-engine/clients/<slug>.md` when you onboard a client. Keep it
 to what actually **differs** from the engine defaults. Delete sections that
 do not apply; do not leave them empty and plausible-looking.
 
@@ -71,7 +71,7 @@ bit you.
 Always resolve a link through the cached map before writing it:
 
 ```bash
-python3 engine/scripts/sitemap.py --client <slug> --find <term>
+python3 skills/seo-client-engine/scripts/sitemap.py --client <slug> --find <term>
 ```
 
 ## Known site issues
