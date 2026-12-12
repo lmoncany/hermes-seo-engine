@@ -12,9 +12,9 @@ WordPress) category ids and recent-post context.
 
 Usage
 -----
-  sitemap.py --client acme-wp              # build/refresh the cache
-  sitemap.py --client acme-wp --resolve    # also HEAD every URL (slower, authoritative)
-  sitemap.py --client acme-wp --find alarme   # query the cache, no network
+  sitemap.py --client safenet              # build/refresh the cache
+  sitemap.py --client safenet --resolve    # also HEAD every URL (slower, authoritative)
+  sitemap.py --client safenet --find alarme   # query the cache, no network
 """
 import argparse
 import base64
@@ -23,6 +23,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 import urllib.parse
 
 CLIENTS_PATH = os.environ.get(
@@ -117,11 +118,47 @@ def wp_collect(client, auth):
 def sitemap_collect(client):
     """Static sites (Astro/Next/Hugo): read the XML sitemap."""
     urls, seen = [], set()
-    start = client.get("sitemap") or client["domain"].rstrip("/") + "/sitemap.xml"
+    sm_cfg = client.get("sitemap") or "/sitemap.xml"
+    # The registry may hold either a full URL or a path relative to the domain.
+    if sm_cfg.startswith(("http://", "https://")):
+        start = sm_cfg
+    else:
+        start = client["domain"].rstrip("/") + "/" + sm_cfg.lstrip("/")
 
     # A SPA catch-all serves index.html for every path, including the sitemap
     # URL. Detect that before building a map full of duplicate homepages.
-    probe = sh(f'curl -sL --max-time 20 "{start}"')
+    # But a CDN rate limiter also answers with HTML, and that is NOT a
+    # catch-all — calling it one produces a false "site cannot rank" verdict.
+    CHALLENGE = ("vercel security checkpoint", "security checkpoint",
+                 "just a moment", "attention required", "cf-browser-verification",
+                 "checking your browser")
+
+    def fetch_sitemap(url, tries=4):
+        """A CDN challenge is transient. Retry with backoff before judging."""
+        delay = 20
+        for attempt in range(tries):
+            body = sh(f'curl -sL --max-time 25 "{url}"')
+            low = body.lower()
+            if "<urlset" in low or "<sitemapindex" in low:
+                return body, None
+            if any(c in low for c in CHALLENGE):
+                if attempt < tries - 1:
+                    print(f"   CDN challenge on {url}; retrying in {delay}s "
+                          f"({attempt + 1}/{tries - 1})")
+                    time.sleep(delay)
+                    delay *= 2
+                    continue
+                return body, "challenge"
+            return body, "not-xml"
+        return "", "challenge"
+
+    probe, problem = fetch_sitemap(start)
+    if problem == "challenge":
+        sys.exit(
+            f"!! {start} kept returning a CDN challenge page after retries.\n"
+            "!! This is a rate limiter, NOT evidence of a crawlability problem.\n"
+            "!! Wait several minutes and retry. Do not report it as a defect."
+        )
     if probe.lstrip()[:200].lower().lstrip().startswith("<!doctype html") or (
         "<html" in probe[:400].lower() and "<urlset" not in probe[:2000].lower()
         and "<sitemapindex" not in probe[:2000].lower()
@@ -139,7 +176,7 @@ def sitemap_collect(client):
         if sm in seen:
             continue
         seen.add(sm)
-        xml = sh(f'curl -sL --max-time 25 "{sm}"')
+        xml, _ = fetch_sitemap(sm)
         subs = re.findall(r"<sitemap>.*?<loc>(.*?)</loc>", xml, re.S)
         queue += [s.strip() for s in subs]
         if subs:
@@ -149,6 +186,15 @@ def sitemap_collect(client):
             path = urllib.parse.urlparse(loc).path
             urls.append({"url": loc, "slug": path.strip("/").split("/")[-1] or "home",
                          "path": path})
+
+    if not urls:
+        # An empty map is never a real result for a live site. Writing a
+        # 0-page cache silently is how a "site has no pages" claim gets made.
+        sys.exit(
+            f"!! parsed 0 URLs from {start}.\n"
+            "!! The sitemap was unreachable, challenged by a CDN, or not XML.\n"
+            "!! Refusing to write an empty cache. Investigate before planning."
+        )
     return {"pages": urls, "posts": [], "categories": [], "post_types": []}
 
 
