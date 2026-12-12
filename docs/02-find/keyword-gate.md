@@ -74,6 +74,36 @@ Console reports 119 impressions for it. For a site that already ranks, GSC
 is the ground truth; the keyword tool is an estimate of a market.
 Cross-check both.
 
+## Gate every market in its own locale
+
+Volume is meaningless without the locale it was measured in. The same phrase can
+be a flagship keyword in one market and have no recorded demand in another.
+
+A real case from a bilingual European SaaS client: `speed to lead` measures
+880/month at difficulty 4 in the US database, and it described the product
+precisely, so it was selected as the English flagship. Re-gated against the UK
+database it returned **zero recorded volume**. The European equivalent,
+`estate agent software`, measures 480/month at difficulty 4 — a keyword that
+does not surface in US data at all.
+
+Shipping the first plan would have meant a year of English content aimed at a
+phrase nobody in the target market searches for.
+
+The locale also decides whether the authority gap is survivable. For that same
+client, US competitors held 87x to 746x its referring domains; UK competitors
+held 14x to 29x. Same product, same intent, opposite verdict on whether content
+is the right lever.
+
+Rules:
+
+- Never let a client's default database answer for a market it does not cover.
+  Pass the locale explicitly, per market.
+- A multi-market client needs one gate run per market, not one run reused.
+- Check SERP shape in the target locale too. Competitor sets differ by country,
+  so an authority comparison from the wrong locale is the wrong comparison.
+- When a keyword passes in one locale and fails in another, record both results.
+  The failing one is what stops the idea being revived next quarter.
+
 ## Cost discipline
 
 Volume is priced per keyword found; ideas per seed. A full monthly gate

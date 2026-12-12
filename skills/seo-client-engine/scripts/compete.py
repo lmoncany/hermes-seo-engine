@@ -10,8 +10,8 @@ Costs (observed 2026-12): SERP ~$0.0004/call, backlinks ~$0.0067/domain.
 
 Usage
 -----
-  compete.py --client acme-wp --diagnose "installateur alarme bordeaux"
-  compete.py --client acme-wp --authority "verisure.fr,securitas.fr"
+  compete.py --client safenet --diagnose "installateur alarme bordeaux"
+  compete.py --client safenet --authority "verisure.fr,securitas.fr"
 """
 import argparse
 import json
@@ -116,11 +116,14 @@ def main():
     ap.add_argument("--authority", help="comma-separated competitor domains")
     ap.add_argument("--diagnose", help="keyword: run SERP + authority + verdict")
     ap.add_argument("--force", action="store_true")
+    ap.add_argument("--locale", help="override client serpstat db, e.g. g_uk, g_fr")
+    ap.add_argument("--language", help="override SERP language, e.g. en, fr")
     a = ap.parse_args()
 
     c = load_client(a.client)
-    country = (c.get("serpstat_db", "g_us").split("_")[-1]) or "us"
-    language = c.get("language", "en")
+    se = a.locale or c.get("serpstat_db", "g_us")
+    country = (se.split("_")[-1]) or "us"
+    language = a.language or (c.get("language", "en").split(",")[0].strip() or "en")
     client_host = host(c["domain"])
     spent = 0
 
